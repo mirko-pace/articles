@@ -188,19 +188,18 @@ For each treated location we rely on ASCM’s **conformal inference**, which is 
 sumres <- summary(
   asyn,
   inf_type  = "conformal",
-  stat_func = function(x) -sum(x)  # one-sided: positive average effect
+  stat_func = function(x) sum(x)  # one-sided: large positive effects give a small p-value
 )
 
 # Readouts
-avg_att <- sumres$avg_att          # average post ATT (treated - synthetic)
-avg_ci  <- sumres$avg_ci           # 95% CI for average post ATT
-pval    <- sumres$p_val            # joint p-value for the average effect
+avg_att <- sumres$average_att$Estimate  # average post ATT (treated - synthetic)
+pval    <- sumres$average_att$p_val     # joint p-value for the average effect
 
 # Daily CIs (pointwise)
-att_ci  <- as.data.frame(sumres$att)  # columns: Time, Estimate, Lower, Upper
+att_ci  <- as.data.frame(sumres$att)  # columns: Time, Estimate, lower_bound, upper_bound, p_val
 ```
 
-We then interpret the output in the usual way. If the conformal p-value is below our threshold (e.g., 0.05) and the 95% interval for the average effect excludes zero, we conclude that the site exhibits a statistically detectable increase in off-peak share. If not, we retain the null for that location.
+We then interpret the output in the usual way. If the conformal p-value is below our threshold (e.g., 0.05), we conclude that the site exhibits a statistically detectable increase in off-peak share. If not, we retain the null for that location.
 
 ### 6.3 Pooled inference across treated locations
 Because we fit one ASCM per treated location, each model delivers its own conformal pointwise intervals for the daily ATT. To present a single “blended” view we do two things:
@@ -232,7 +231,7 @@ pooled <- att_ci_all %>%
 ### 6.4 Multiple views to avoid false comfort
 To expand our formal tests, we employ visual diagnostics as well. Daily Average Treatment Effect (ATT) curves, accompanied by conformal pointwise confidence bands, can illustrate how effects change over time and whether they remain significant. 
 
-We use the average post-ATT, with its p-value and confidence interval, as our primary decision-making reference.
+We use the average post-ATT, with its p-value, as our primary decision-making reference.
 
 Additionally, we translate percentage-point effects into operational terms—such as the additional megawatt-hours (MWh) shifted off-peak each month—to bridge the gap between statistical significance and its practical implications for the business.
 
